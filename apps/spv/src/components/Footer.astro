@@ -1,6 +1,10 @@
 ---
 // SPV-2 LP footer — attribution + exits. Closes the parent/child story with
-// the studio tagline and links back to the hub, GitHub, and the Web Store.
+// the studio tagline and links back to the hub and the Web Store.
+//
+// 2026-12-01: the GitHub link was removed — spv-2 is a PRIVATE repo, so the
+// link read as a 404 to every visitor. Do not re-add it while the repo is
+// private.
 
 import { t, type Locale } from '@ttsui/i18n';
 
@@ -11,7 +15,6 @@ interface Props {
 const { locale } = Astro.props;
 
 const studioHref = `https://tipsytapstudio.com/${locale}/`;
-const githubHref = 'https://github.com/TipsyTapStudio/spv-2';
 const webStoreHref =
   'https://chromewebstore.google.com/detail/spv-2-side-panel-visualiz/flkfiadmjmonooljmhhbapffoicdibdn';
 ---
@@ -25,7 +28,6 @@ const webStoreHref =
 
     <nav class="spv-footer__links" aria-label="Footer">
       <a href={studioHref} rel="home">Tipsy Tap Studio</a>
-      <a href={githubHref} target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href={webStoreHref} target="_blank" rel="noopener noreferrer">Chrome Web Store</a>
     </nav>
   </div>
