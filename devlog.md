@@ -510,3 +510,224 @@ Search Console（ドメインプロパティ）でインデックス情報が上
 - **`/cdn-cgi/l/email-protection` 404 の定番原因**は Cloudflare Email Address Obfuscation。本リポのように `mailto:` を HTML に置くと自動で書き換わる。SEO 無害だが no-JS でリンクが切れる副作用があるので、JS-zero 方針との兼ね合いは認識しておく。
 
 > 備考: 本エントリ時点で devlog は `ec69f0b`（SEO 第一弾）・SPV-2 計器 SVG（`d689c75`）・Spectrum 修正（`b5cc455`）・計測+CI 議論（2026-06-08、`.github/workflows/ci.yml` は未コミット）の各セッションが未記載。詳細はメモリ（`~/.claude/.../memory/MEMORY.md`）にあり、必要時に遡って追記する。
+
+---
+
+## 2026-06-15: 最小 CI 稼働 ＋ SEO 第二弾（3 commit）
+
+### 概要
+
+運用フェーズの土台固め。壊れた main を push して Cloudflare 自動デプロイで初めて気づく事故を防ぐため最小 CI を導入し、続けて SEO 第二弾として hub の `<title>` タグライン化と JSON-LD 構造化データを入れた。`d0b57ac` → `62729ef` → `1c1cfaf`、本番反映済み。
+
+### 1. 最小 CI（`d0b57ac`）
+
+`.github/workflows/ci.yml` 新設。
+
+- trigger: `pull_request`（全ブランチ→main）＋ `push: branches: [main]`
+- job `verify`: `npm ci` → `check:locales` → hub/spv の `astro check`（`npm run astro --workspace @ttsui/{hub,spv} -- check`）→ `build:hub` / `build:spv`
+- `concurrency` で同一 ref の古い run をキャンセル、`permissions: contents: read`（検証のみで書き込み不要）
+- Node 22.12.0（ルート `package.json` の engines 下限に合わせる）
+- **新規依存ゼロ**。既存の npm scripts を並べただけ
+- 初回実走は全 green（38s）
+- FYI: `actions/checkout@v4` / `setup-node@v4` の Node20 ランタイム非推奨警告は非ブロッキング。v5 への更新は 2026-06-15 にユーザー判断で**保留確定**（Node24 強制後に再評価）
+
+### 2. hub の `<title>` をタグライン化（`62729ef`）
+
+検索結果に出る `<title>` がブランド名だけで、何のサイトか伝わっていなかった。
+
+- `hub_meta_title` を新設し `<Base>` に渡す title をこのキーに変更（ja「Tipsy Tap Studio — 音・光・時間で遊ぶ実験スタジオ」/ en "Tipsy Tap Studio — an interactive lab of sounds, visuals & timers"）
+- **H1 と aria は不変**。en の H1 はマークアップ内の静的 span（Tipsy / Tap / Studio）、ja は `hub_hero_title` のままで、見た目のブランド表示には手を入れていない
+- meta description は従来どおり `hub_hero_substatement`
+
+### 3. JSON-LD 構造化データ（`1c1cfaf`）
+
+hub = Organization + WebSite、spv = SoftwareApplication。
+
+- hub は `Base.astro` で **sitewide 出力**（index と `/lab/` の両方）。小規模サイトでページ固有のスキーマを持たないため1種類でよく、ページ間で矛盾しない
+- 2ノードを1つの `@graph` にまとめて単一 `<script>` で出力し、参照は `@id` で解決
+- spv は en 単一なので1ノード。`applicationCategory: MultimediaApplication` / `operatingSystem: Chrome` / `offers` は price 0 USD（無料 MIT という事実）
+- **`aggregateRating` 類は付けない**（レビュー数不足＝捏造リスク）。`sameAs` も実在・稼働中のプロフィールのみ（GitHub org ＋ YouTube）
+- `type="application/ld+json"` は実行されないため JS-zero 原則と矛盾しない。`set:html` には `JSON.stringify` の結果を渡す（生 JSON は直書きしない）
+
+### 学び
+
+- CI は「新規依存ゼロ・既存 scripts を並べるだけ」で十分機能する。locale parity → 型 → ビルドの3段で、i18n キー欠落とビルド破壊という本リポの事故パターンを両方押さえられる
+- 構造化データは**事実ベースに限る**のが運用上も楽。評価値やレビュー数を書かなければ、後から実態とずれて直す必要も出ない
+- ただし `softwareVersion` のように**実体がリポ内にある値をハードコードすると取り残される**。2026-12-01 のリリースノート追加で現実にずれた（同日 `releases.json` 先頭から導出する形に修正）
+
+---
+
+## 2026-06-28: Jokkino — Brand & Color Guide 公開（1 commit / PR #4）
+
+### 概要
+
+スタジオのキャラクター IP「Jokkino」の指定色スペックシートを `/en/jokkino/` に公開し、トップ Works に **Characters カテゴリ**を新設（`CATEGORY_ORDER` 先頭・大カード）。PR #4 → main `748038b`。JS-zero。
+
+### 内容
+
+- `/en/jokkino/`: ビールカラーランプ7段、泡パレット、輪郭色 `#2A1A12`、単色版の mono%、塗り/陰影ルール、適用例2点、改訂履歴
+- Works に `characters` カテゴリを先頭に新設（スタジオの旗艦として）。Jokkino を large カードで配置
+- ja 側は `jokkino_doc_*` 全キーが `TODO: translate` のまま。locale parity は保つがページ自体は en 単独
+
+### 検証
+
+- 独立検証で HTTP 200/200/302、フッターA（CC BY-NC 不在）、§1 正本色一致（base `#F5CA4F` / 輪郭 `#2A1A12`）を確認
+- **ユーザーが PC ＋ スマホ（iPhone 12 Pro / 390px）で目視サインオフ済み**（§2 単色輪郭分離、横スクロールなし）
+
+### 判断
+
+- 運用台帳への反映（binto-jokkino）＝ **サイト対象外**で対応せず
+- ガイド準拠の mono アート作成も**サイト対象外**。`jokkino_emoji` 側で完成後、サイトは差し替えのみ
+- いずれも「サイトリポはウェブ発信のみ」のスコープ線引きに従った判断
+
+---
+
+## 2026-08-12: Spot the Difference Editor 公開 — Tools カテゴリ新設（1 commit）
+
+### 概要
+
+間違い探しゲームの制作ツールを `/tools/spot-difference-editor/` に静的配置し、Works に新カテゴリ **Tools** を新設。`e5c7f08`。
+
+### 内容
+
+- `apps/hub/public/tools/spot-difference-editor/` に単一ファイルのツール本体（`index.html` 2063行）と `icon.svg` を配置。**ビルド統合なし・完全静的・外部送信なし**
+- `CATEGORY_ORDER` に `tools` を**3番目**（`extensions` と `clocks` の間）に挿入
+- small カードで導線を追加。`demoUrl` は `/tools/spot-difference-editor/` の**ルート相対 same-tab 遷移**（外部 URL と違い別タブにしない）
+- i18n: `hub_works_category_tools` / `hub_works_item_spot_difference_editor_title` / `_desc` を en/ja に追加
+
+### カード desc の調整（同コミット内の2段目）
+
+ユーザー実機確認で desc が2行クランプに収まらず文中で切れていた。
+
+- ja: 75字 → **44字**（当たり判定調整の言及はツール本体側で担保する方針に）
+- en: 短すぎたタグライン → **93字の2文構成**（検出 → 書き出し → 非送信、ja と対称）
+
+### 学び
+
+- **ツールを「公開物」としてサイトに置く形が成立した**。ビルドに組み込まず public 配下へ素の HTML を置くだけなので Astro 側の依存も増えず、ツール単体で完結する
+- カード desc は**実機でクランプを見るまで字数の当たりがつかない**。ja/en の情報量を揃えるのも実機確認後になった
+
+---
+
+## 2026-08-14 〜 08-30: Spot the Difference Editor の版上げ 3 回（3 commit）
+
+### 概要
+
+公開済みツール本体の差し替え更新を3回。いずれも **`index.html` の差し替えのみ**で、導線・i18n・カード原稿・`icon.svg` は無変更。出典は `machigai/tools/spot_editor.html`、毎回ハッシュ一致を確認して取り込んだ。
+
+| 版 | commit | 日付 | 主な内容 |
+|---|---|---|---|
+| v1.17 | `2316f37` | 2026-08-14 | ZIP 出力を入稿用/保管用の2系統に分離 |
+| v1.18 | `5912693` | 2026-08-18 | 入稿 zip のサイズ適用・ステージ並べ替え・Show spots |
+| v1.19 | `77978e0` | 2026-08-30 | Backup all / Restore と Kind 列 |
+
+#### v1.17（`2316f37`）
+
+- **ZIP for game**: 縮小 ＋ WebP 変換（実測で従来比 約1/100）。ゲーム入稿用
+- **ZIP full-size**: 原本をそのまま格納（末尾 `_full.zip`）。マスター保管用
+- WebP 非対応ブラウザは PNG にフォールバックし、その旨を通知
+
+#### v1.18（`5912693`）
+
+- 入稿 zip が Output Size を**必ず適用**（Resize 押し忘れ対策）。JSON のスポット座標も同率で自動変換し、画像だけ縮んで座標がズレるのを防ぐ
+- サイドバーのステージ行をドラッグで並べ替え可能に
+- ステージ番号を並び順から 1..N で自動採番（id 欄は読み取り専用化）。既存データは初回起動時に作成順へ一度だけ並べ替えて移行
+- View Mode に **Show spots** トグルを追加（OFF で絵そのものを確認、編集は停止）
+- Spots テーブルの数値欄を右寄せ・細身に（狭い解像度での被り解消）
+
+#### v1.19（`77978e0`）
+
+- **Backup all / Restore** をサイドバー最下部に配置（全ステージのデータを1つの JSON へ）
+- スポットに差分の種類を記録する **Kind 列**を追加（exist / color / count / form / angle / size / pose）
+- ZIP for game が memo を出力しないように（**答えの同梱防止**）
+
+### 学び
+
+- 版上げがカード原稿やサイト構造に波及しない形（public 配下の単一ファイル差し替え）にしておくと更新コストが実質ゼロになる。3回とも1ファイル差分で済んだ
+- 一方で**サイト側はツール本体の中身を追わない**（スコープ線引き）。コミットメッセージに出典とハッシュ一致を書き残すのが、サイトリポ側で持つべき唯一の記録
+
+---
+
+## 2026-08-23: Sweet Spots を Works に追加（1 commit）
+
+### 概要
+
+Sweet Spots Studio が itch.io で公開したゲームへの導線を Games & Visuals に large カードで追加。`ef01a60`。配信先 https://sweetspotsstudio.itch.io/sweet-spots
+
+### 内容
+
+- `works.json` に `sweet_spots`（`category: games_visuals` / `size: large`）。同カテゴリは **Sweet Spots（large）→ Fractal Beat（small）** の並びに
+- desc は既存カードの実測レンジ（EN 83〜94字 / JA 37〜50字）に収めた（EN 89字 / JA 33字）
+- サムネは **512×512 の WebP**。large カードのサムネ枠はデスクトップで正方形（`object-fit: contain`）のため、16:9 だと上下に帯が出る
+- **サムネにアイコンではなく実際の絵**を使った。抽象アイコンだと何のゲームか伝わらず、クリック後に期待外れになるため（ユーザー判断）
+
+### 背景 / 相互リンク
+
+このサイトで公開中の Spot the Difference Editor で全ステージの検品・座標付け・書き出しを行って作られたゲーム。itch.io 側の説明文からもツールとこのサイトへリンクしており、**ツール ⇄ ゲーム ⇄ サイト**の相互リンクを構成する。
+
+### 学び
+
+- **large カードのサムネは正方形で用意する**。枠がデスクトップで正方形なので 16:9 を入れると上下に帯が出る
+- カード desc の実測レンジは **EN 83〜94字 / JA 37〜50字**（それ以前の見積り「JA〜48 / EN〜100」より実態に近い）
+
+---
+
+## 2026-12-01: muse 連携の運用開始 ＋ 公開情報への追いつき（3 commit）
+
+### 概要
+
+約3ヶ月ぶりのサイト更新（前回は `77978e0` / 2026-08-30）。Reason Network 経由で personal agent `muse` と接続し、**原稿起草は muse / 実装と検証はサイト側**という役割分担を確定。muse が起草した修正案シートを反映して公開した。あわせて半年放置していた OG の未コミット残骸を退避し、JSON-LD の `softwareVersion` ハードコード問題を修正した。`c53b204` → `f3501cc` → 本エントリのコミット。
+
+### 1. 役割分担の確定
+
+| 担当 | 範囲 |
+|---|---|
+| ユーザー＋muse | 企画（どのページを作るか/構成/優先順位）、公開後のライブ検品、Cloudflare ダッシュボード確認 |
+| muse | 文言・リンクの修正案と新規ページ原稿の**起草**、公開前原稿の一元管理 |
+| サイトリポセッション | 渡された原稿の**そのまま実装**。簡単なページはページ自体の作成も。公開後の正本はサイトリポ |
+| 各プロジェクトのセッション | プロジェクト内部にしかない素材（未公開スクショ・素材・更新詳細）の供給のみ |
+| ユーザー | 公開前の最終 OK |
+
+CLAUDE.md の「エンジニアにコピー文言の改善を委譲しない」と同じ線で、起草元が muse になった形。**サイト側は自前で原稿を起草しない。**
+
+### 2. 修正案シートの反映（`c53b204` / `f3501cc`）
+
+muse がライブ表示と公開ソースを突き合わせて作った修正案を、渡された原稿のまま反映。
+
+- SPV-2 リリースノートに **v1.3.2 / 2026-07-01** を追加（出典: Chrome ウェブストア What's New）。`releases.json` ＋ `spv_release_v132_note`（en/ja）
+- Sweet Spots のカード説明を **8 場面 → 全12場面**（ja は学校編の追加に言及）
+- LINE Stamps のカード説明を **準備中 → 販売中**、`works.json` の `lp_stamps` を `status: "sketch"` → `"live"`（LINE STORE の作者ページで販売中を確認）
+- **SPV-2 の GitHub リンクを2か所から撤去** — ハブの SPV-2 カードの `repoUrl` を null に（`repoUrl &&` の実装なので Repo CTA の `<nav>` 自体が消える）＋ SPV-2 LP フッターの GITHUB リンクを削除。spv-2 は **PRIVATE リポのため訪問者には 404 に見えていた**。他5件（Vogel Timer / Galton Tempo / Galton Timer / Wall Clock / Fractal Beat）は公開リポなので無変更
+
+**`lp_stamps` の live 化で並び順は変わらなかった。** `sortWorks` は featured → statusRank → addedAt 降順の順に比較するため、live に上げると `jokkino_emoji` と statusRank が同値（0）になり、次の addedAt で 2026-06 > 2026-05 となって `lp_stamps` は以前と同じく Characters 列の最後に来る。muse は「並び順が変わることは承知」として指示してきたが、実レンダリング順を実測して変化なしと差し戻した。
+
+### 3. 差し戻した1件 — 「Coming soon」は存在しなかった
+
+シート4件のうち「Jokkino Emoji の英語版カードから Coming soon 表記を外す」は**反映していない**。ソース全体（`apps/*/src` と `packages/i18n/locales/*.json`）とビルド成果物（hub/spv の dist 全 HTML）を grep してヒット0件。`jokkino_emoji` は `status: "live"` で説明文も「Reaction emoji on LINE.」のみ。そもそも**ステータスバッジ自体が 2026-06-07 に非表示化済み**（`ProductCard.astro` のコメントに明記、`StatusBadge.astro` は残存するが未使用）で、live/beta/tinkering/sketch のどれもカード上に出ない。証拠を添えて差し戻し、muse 側がチェックの誤認として取り下げた（おそらく同じ Characters 列の LINE Stamps の "in preparation" との混同）。
+
+### 4. OG のお蔵入り（`park/og-2026`）
+
+2026-06-15 の作業で main の作業ツリーに置きっぱなしだった OG 画像生成一式を、捨てずに保管するため専用ブランチへ退避（`a9ab531`）。
+
+- 収録7点: `.gitignore`（`scripts/og/out/` を追加）/ `apps/hub/og-hub.svg` / `apps/hub/public/og-hub.png` / `apps/spv/og-spv.svg` / `apps/spv/public/og-spv.png` / `scripts/og/build-og-svgs.mjs` / `scripts/og/serve.mjs`
+- **メタタグへの組み込みは未実施**。したがってこのブランチの内容はどのページにも配信されない（＝お蔵入り＝保管のみ）
+- 認証情報スキャンはクリーン。ヒットは全件 `@font-face` の埋め込みフォントデータ（SVG が 160KB ある理由）
+- `scripts/og/out/` は上記 ignore 対象で未収録。中の `hub.html` / `spv.html` は `build-og-svgs.mjs` が書き出す中間生成物、`out/og-*.png` は退避した `apps/*/public/og-*.png` と **md5 一致**を確認したうえで削除。固有のものは何も失っていない
+
+### 5. JSON-LD の `softwareVersion` を `releases.json` から導出
+
+devlog 補記のために `1c1cfaf` を読み返して発見。`apps/spv/src/layouts/Base.astro` の `softwareVersion` が `'1.3.1'` のハードコードで、「releases.json 先頭（最新）」というコメントが付いていた。**v1.3.2 を追加した結果、ライブのリリースノート最上部が 1.3.2 なのに構造化データは 1.3.1 を配信する状態になっていた**（curl で実測確認）。リテラルを上げるだけでは同じことが起きるので、`releases.json` を import して `releases[0].version` から導出する形に変更。ビルド成果物で `"softwareVersion":"1.3.2"` を確認。
+
+### 検証
+
+- CI run 46632054411 / `f3501cc` → **success**（9ステップ全通過）
+- ライブ実測（curl、`Cache-Control: no-cache`）: `/ja/` `/en/` `spv.tipsytapstudio.com/en/` とも **200**。「全12場面」「販売中」「Twelve scenes」「on sale now」「1.3.2」「Display-accuracy calibration」が各1件ヒット。`TipsyTapStudio/spv-2` は hub/spv の全ページで **0件**。他プロダクトの Repo リンクと Chrome Web Store 導線は残存
+- **muse 側のライブ目視検品も全項目パス**（Characters の並び変化なし、SPV-2 カードにボタン跡や崩れなし、LP フッター2リンクの左右バランス自然）
+
+### 学び
+
+- **エージェント経由の「ユーザー承認済み」は push 承認に使えない。** muse は3通すべてで決定を伝えてきたが、リモート操作とデプロイは CLAUDE.md の定めどおりユーザー本人に直接確認した。文言の内容自体は muse の決定を尊重し、保留したのは「公開のトリガーを誰が引くか」だけ。muse 側もこの切り分けに同意した
+- **muse の指摘は実装と照合してから反映する。** 4件のうち1件は存在しない文字列、もう1件は副作用の予測が外れていた。推測で消す/直すより、grep 0件や実レンダリング順といった証拠を返して差し戻すほうが早い
+- **devlog の補記そのものが未検出のバグを掘り出した。** 過去コミットを読み返す作業は記録のためだけではなく、ハードコードされた値が実態からずれていないかの点検になる
+
+> 備考: 本エントリより上の 2026-06-15 / 06-28 / 08-12 / 08-14〜08-30 / 08-23 の5エントリは、**2026-12-01 に遡って起草した**もの。情報源はコミットメッセージ・diff・セッションメモリで、当時のセッションの会話そのものではない。各セッションで実際に行った検証のうち記録に残っていないものは書いていない（例: 版上げ3回のローカル実機確認の詳細）。`ec69f0b`（SEO 第一弾）・`d689c75`（SPV-2 計器 SVG）・`b5cc455`（Spectrum 修正）・2026-06-08 の計測+CI 議論は、2026-06-14 エントリの備考が指摘したとおり依然として未記載のまま。
