@@ -2,6 +2,9 @@
 dist/
 .output/
 
+# OG card render harness intermediates (final PNGs live in apps/*/public/)
+scripts/og/out/
+
 # generated types
 .astro/
 
