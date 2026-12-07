@@ -13,3 +13,6 @@
 *.woff binary
 *.woff2 binary
 *.zip binary
+
+# Third-party release drop: keep the delivered bytes (CRLF) as-is.
+apps/hub/public/tools/cropproof/** -text
