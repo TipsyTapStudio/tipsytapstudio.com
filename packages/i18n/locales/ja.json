@@ -25,6 +25,8 @@
   "hub_works_cta_repo": "Repo",
   "hub_works_item_spv2_title": "SPV-2",
   "hub_works_item_spv2_desc": "YouTube の音を拾って描く Chrome 拡張のビジュアライザー。Web Store 公開中。",
+  "hub_works_item_cropproof_title": "CropProof",
+  "hub_works_item_cropproof_desc": "オンライン画像クロッピングツール。AIエージェントに制作を任せ、あなたが監修する分担もできます。Sweet Spots の制作に使用。",
   "hub_works_item_spot_difference_editor_title": "Spot the Difference Editor",
   "hub_works_item_spot_difference_editor_desc": "2枚の画像から違いを自動検出し、ゲーム用アセットを書き出す。画像はブラウザの外に出ない。",
   "hub_works_item_galton_timer_title": "Galton Timer",

@@ -25,6 +25,8 @@
   "hub_works_cta_repo": "Repo",
   "hub_works_item_spv2_title": "SPV-2",
   "hub_works_item_spv2_desc": "A Chrome extension that listens to YouTube and draws what it hears. Live on the Web Store.",
+  "hub_works_item_cropproof_title": "CropProof",
+  "hub_works_item_cropproof_desc": "An online image cropping tool. Let an AI agent crop while you review. Also used to make the clear images for Sweet Spots.",
   "hub_works_item_spot_difference_editor_title": "Spot the Difference Editor",
   "hub_works_item_spot_difference_editor_desc": "Two images in, differences auto-detected, game-ready assets out. Nothing leaves your browser.",
   "hub_works_item_galton_timer_title": "Galton Timer",
