@@ -731,3 +731,48 @@ devlog 補記のために `1c1cfaf` を読み返して発見。`apps/spv/src/lay
 - **devlog の補記そのものが未検出のバグを掘り出した。** 過去コミットを読み返す作業は記録のためだけではなく、ハードコードされた値が実態からずれていないかの点検になる
 
 > 備考: 本エントリより上の 2026-06-15 / 06-28 / 08-12 / 08-14〜08-30 / 08-23 の5エントリは、**2026-12-01 に遡って起草した**もの。情報源はコミットメッセージ・diff・セッションメモリで、当時のセッションの会話そのものではない。各セッションで実際に行った検証のうち記録に残っていないものは書いていない（例: 版上げ3回のローカル実機確認の詳細）。`ec69f0b`（SEO 第一弾）・`d689c75`（SPV-2 計器 SVG）・`b5cc455`（Spectrum 修正）・2026-06-08 の計測+CI 議論は、2026-06-14 エントリの備考が指摘したとおり依然として未記載のまま。
+
+## 2026-12-07: CropProof を公開 — `/tools/cropproof/` ＋ Works の Tools にカード（PR #8 / squash `3538845`）
+
+独立プロジェクトで作られた完成済みの静的ツール「CropProof」（画像クロップ案の制作／監修ツール）を、`tipsytapstudio.com/tools/cropproof/` に設置して本番公開した。Works > Tools に small カードも追加。サイトリポにソースは持たず、渡された成果物をそのまま置く方式（Spot the Difference Editor と同じ）。
+
+### 経緯と体制
+
+- 成果物はリリース ZIP `cropproof-release-7f34064.zip`（37ファイル、ビルド不要）。依頼文の保管場所は `G:\muse-handoff\...` だったが、実際は **`G:\マイドライブ\muse-handoff\...`**（「マイドライブ」配下）。旧版 `63505ec` の ZIP は dist に残っていなかった
+- 流れ: ブランチ＋PR でプレビュー URL を発行 → Reason 経由で muse が確認 → **ユーザー本人の最終 OK** → マージ → 本番実測。muse の確認は「ツール本体」と「カード」の2回、どちらもプレビューで実施
+- 開始時に「実装前に理解と計画を報告」という指示だったため、調査・計画報告 → ユーザー承認（push と PR）→ 実装、の順で進めた
+
+### 設置
+
+- `apps/hub/public/tools/cropproof/` に ZIP の中身を展開（37ファイル）。ビルド出力（`apps/hub/dist/tools/cropproof/`）・コミット済み blob とも ZIP と一致を確認
+- **末尾スラッシュなしの転送は `_redirects` 不要。** Cloudflare Pages が `index.html` のあるディレクトリで標準の 308 を返す（既存の Spot the Difference Editor で本番の挙動を先に実測 → プレビュー・本番で同様を確認）。`/tools/cropproof/index.html` も `/tools/cropproof/` へ 308
+- **配布物の改行（CRLF）を保つため `.gitattributes` に `apps/hub/public/tools/cropproof/** -text` を追加。** リポは `* text=auto eol=lf` のため、そのままだとコミット時に LF へ書き換わり、ZIP とバイト単位で一致しなくなる。付け替えたあと37件の blob ハッシュが ZIP と全件一致
+- この版は意図的に noindex を外している。`index.html` に robots meta なし、`_headers` もなし。**プレビューには Cloudflare が `x-robots-tag: noindex` を付ける**（本番には付かない）。本番で付いていないことを実測した
+- 配布物を検索した範囲では、ルート絶対パス・外部サービスへの通信・個人情報は無し。通信は仕様どおりの「画像の URL 読み込み」の `fetch` のみ
+
+### Works のカード
+
+- `works.json` に `cropproof`（`category: tools`、`tags: []`、`thumb: /tools/cropproof/favicon.svg`、`demoUrl: /tools/cropproof/`、`addedAt: 2026-12`）。`addedAt` の新しい順なので Spot the Difference Editor の上に出る
+- 説明文は muse 起草。**最初の案は small カードの2行制限（`-webkit-line-clamp: 2`）で切れた**: PC 幅で ja 3行／en 4行、スマホ幅で ja 6行／en 7行。選択肢は「A: 制限を外して全文を出す」「B: 文を2行に収まる長さに縮める」。ユーザー判断で **B** になり、確定文は ja 67字／en 121字。PC 幅（1280px）で ja/en とも2行に収まる
+- スマホ幅（375px）では新しい文でも4行になり切れるが、既存の他の small カード7枚も同幅で3行目が切れているので、同じ扱いとした
+- 実測レンジの更新: small カードの説明文は **PC 幅で ja 80字前後・en 150字前後まで**が2行（前回の large カード向けの実測 en 83〜94字 / ja 37〜50字とは別の枠）
+
+### 検証
+
+- CI `verify` ＋ Cloudflare Pages（hub / spv）の3件 → success
+- 本番実測: 37ファイルすべて 200 で ZIP と一致、転送 308、カードの文が `/ja/` `/en/` で確定文どおり、コンソールエラーなし、空状態で起動（IndexedDB のチケット0件）
+- **デプロイ直後に `css/reference.css` と `js/images.js` が一度だけ 404。** 数分後の再確認では3回とも全37ファイル一致（反映途中だった）。デプロイ直後の全件チェックは時間を置いて再実行する
+- **curl には出ず、ブラウザで開くと出るものがある。** Cloudflare Web Analytics のスクリプトが自動（エッジ）注入されるため、配布ファイルにはない `<script>` が実ページには入る。curl で HTML を見ても出ない
+- **キャッシュ:** 本番の JS/CSS は `max-age=14400`（ブラウザに4時間）、HTML は `max-age=0, must-revalidate`。次の版を出した直後は新旧の JS/CSS が混ざる可能性がある（muse とプロジェクト側へ共有済み）
+
+### 未実施・今後
+
+- **sitemap には載せていない**（配置は静的ファイルで、sitemap は Astro のページから生成されるため）。ハブのカードからはリンクされている
+- CropProof 担当（プロジェクト側）による本番ページの最終確認は、muse 経由で依頼済み。結果は未記載
+- 更新手順: 新しい ZIP をこのフォルダに展開 → ブランチ＋PR → プレビューで muse 確認 → ユーザー OK → マージ
+
+### 学び
+
+- **依頼文のパスが実際と違った（「マイドライブ」配下）。** Google Drive 上の場所は、先頭に見えない階層が付くことがある。見つからないときは先にドライブ直下を見る
+- **配布物をそのまま置くときは、改行変換の有無まで確認する。** 見た目は同じでも、`eol=lf` のリポではバイト列が変わる。ハッシュ一致で確かめられる
+- **カードの文は、確定する前に表示幅で実測する。** 長い文が先に確定してから2行制限に気づくと、やり直しが出る。small カードは PC 幅で ja 80字／en 150字前後が目安
