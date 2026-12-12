@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>GradeProof</title>
+  <link rel="stylesheet" href="css/reference.css">
+  <link rel="stylesheet" href="css/overrides.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-mode="production">
+
+<aside class="queue-panel" id="queuePanel" data-i18n-aria="aria.queueNav">
+  <div class="queue-panel-head">
+    <span class="wordmark"><img class="wordmark-icon" src="favicon.svg" alt="" width="20" height="20">GradeProof<span class="app-version">1.0</span></span>
+    <button type="button" class="side-close" id="queueClose" data-i18n-aria="aria.closeQueue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
+  <div class="panel-scroll">
+    <button type="button" class="queue-nav-home" id="queueNavHome">
+      <span class="queue-nav-home-main"><span class="queue-nav-home-label" data-i18n="queue.title"></span></span>
+      <span class="queue-nav-home-arrow" aria-hidden="true">&rarr;</span>
+    </button>
+    <h3 class="queue-nav-heading" data-i18n="queue.overviewHeading"></h3>
+    <ul class="queue-nav-list" id="queueNavList"></ul>
+    <p class="queue-nav-empty" id="queueNavEmpty" data-i18n="queue.emptyReview" hidden></p>
+    <p class="queue-nav-progress" id="queueNavProgress" aria-live="polite"></p>
+  </div>
+</aside>
+<div class="queue-backdrop" id="queueBackdrop" hidden></div>
+
+<main id="main">
+<div class="column">
+  <div class="app-bar">
+    <button type="button" class="queue-toggle" id="queueToggle" aria-controls="queuePanel" data-i18n-aria="queue.title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+    <span style="flex:1"></span>
+    <button type="button" class="mode-pill" id="modePill"><span id="modePillLabel"></span><svg class="mode-pill-swap" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+    <button type="button" class="side-toggle" id="sideToggle" aria-controls="sidePanel" data-i18n-aria="ui.settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+
+  <p class="notice" id="storeWarning" data-i18n="store.warning" role="alert" hidden></p>
+  <p class="notice" id="appNotice" role="alert" hidden></p>
+  <input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+  <section class="empty-state" id="emptyState" hidden></section>
+
+  <section id="queueView" hidden>
+    <div class="queue-head">
+      <h2 class="queue-title" data-i18n="queue.title"></h2>
+      <span class="stage-chip" id="queueStageChip" hidden></span>
+      <p class="queue-progress" id="queueProgress" aria-live="polite"></p>
+    </div>
+    <div class="queue-open-row">
+      <h3 class="queue-section-title" data-i18n="queue.openTitle"></h3>
+      <button type="button" class="btn queue-add" id="queueAdd" data-i18n-aria="create.add" aria-expanded="false" aria-controls="queueAddPanel">+</button>
+    </div>
+    <div class="queue-add-panel" id="queueAddPanel" hidden></div>
+    <ul class="queue-list" id="queueList"></ul>
+    <p class="queue-empty" id="queueEmptyReview" data-i18n="queue.emptyReview" hidden></p>
+    <div class="queue-closed-wrap" id="queueClosedWrap" hidden>
+      <button type="button" class="queue-closed-toggle" id="queueClosedToggle" aria-expanded="false" aria-controls="queueClosedList">
+        <span class="queue-closed-caret" aria-hidden="true">&#9656;</span>
+        <span data-i18n="queue.doneTitle"></span>
+        <span class="queue-closed-count" id="queueClosedCount"></span>
+      </button>
+      <ul class="queue-list" id="queueClosedList" hidden></ul>
+    </div>
+    <div class="export-results">
+      <div class="export-results-head">
+        <button type="button" class="btn primary" id="exportResultsBtn" data-i18n="export.btn"></button>
+        <span class="export-status" id="exportReadyStatus" role="status"></span>
+      </div>
+      <div class="export-results-body" id="batchExport" hidden></div>
+    </div>
+  </section>
+
+  <section id="itemView" hidden>
+    <div class="item-topbar">
+      <button type="button" class="btn item-back" id="itemBack" data-i18n-aria="item.backAria"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <div class="item-title-block">
+        <span class="item-name-row">
+          <span class="item-name" id="itemName"></span>
+          <button type="button" class="title-edit" id="titleEdit" data-i18n-aria="title.edit"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        </span>
+        <input type="text" class="title-input" id="titleInput" data-i18n-aria="title.edit" autocomplete="off" hidden>
+        <span class="ticket-badge"><span class="ticket-value" id="itemTicket"></span></span>
+      </div>
+      <span class="stage-chip" id="itemStageChip" hidden></span>
+      <span class="wf-steps" id="itemSteps"></span>
+    </div>
+
+    <details class="ticket-intake" id="intake">
+      <summary class="ticket-intake-summary"><span data-i18n="intake.title"></span><span class="tip"><button type="button" class="tip-btn" id="intakeTip" aria-expanded="false" data-i18n-aria="tip.help">?</button><span class="tip-pop" id="intakeTipPop" data-i18n="intake.note" hidden></span></span></summary>
+      <div class="ticket-intake-body">
+        <textarea class="ticket-intake-text" id="intakeText" rows="5" spellcheck="false" data-i18n-ph="intake.ph" data-i18n-aria="intake.textLabel"></textarea>
+        <div class="ticket-intake-actions">
+          <button type="button" class="btn primary ticket-intake-load" id="intakeLoad" data-i18n="intake.load"></button>
+          <span class="ticket-intake-status" id="intakeStatus" role="status"></span>
+        </div>
+      </div>
+    </details>
+
+    <div class="editor-card" id="editorCard">
+      <div class="slot-bar" id="slotBar" role="group" data-i18n-aria="aria.slotBar"></div>
+      <div class="stage-tools">
+        <div class="seg" id="viewSeg" role="group" data-i18n-aria="aria.stageView">
+          <button type="button" class="seg-btn is-selected" id="imageSegBtn" aria-pressed="true" data-i18n="view.image"></button>
+          <button type="button" class="seg-btn" id="blinkSegBtn" aria-pressed="false" data-i18n="view.blink"></button>
+        </div>
+        <div class="stage-actions">
+          <button type="button" class="btn undoBtn" id="undoBtn" data-i18n-aria="aria.undoDetail"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+          <button type="button" class="btn redoBtn" id="redoBtn" data-i18n-aria="aria.redoDetail"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+          <button type="button" class="btn lockBtn" id="lockBtn"></button>
+        </div>
+      </div>
+      <div class="stage-area" id="stageArea">
+        <div class="stage" id="stage">
+          <canvas class="view" id="view"></canvas>
+          <button type="button" class="exportBtn stage-dl" id="stageDownload" data-i18n-aria="btn.saveImage"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
+        </div>
+        <div class="stage-block-overlay" id="blockOverlay" role="status" hidden><span class="stage-block-label" id="blockLabel"></span></div>
+      </div>
+
+      <div class="crop-action-row" id="outputActionRow" hidden><button type="button" class="btn primary cropImageBtn" id="outputImageBtn" data-i18n="btn.outputImage"></button></div>
+
+      <p class="delta-line" id="deltaLine" hidden></p>
+
+      <div class="controls" id="controls"></div>
+
+      <div class="verdict-row">
+        <div class="verdict-btns" id="verdictBtns" role="group" data-i18n-aria="aria.verdictGroup">
+          <button type="button" class="btn verdict-btn" data-verdict="perfect" aria-pressed="false" data-i18n="verdict.perfect"></button>
+          <button type="button" class="btn verdict-btn" data-verdict="good" aria-pressed="false" data-i18n="verdict.good"></button>
+          <button type="button" class="btn verdict-btn" data-verdict="almost" aria-pressed="false" data-i18n="verdict.almost"></button>
+          <button type="button" class="btn verdict-btn" data-verdict="bad" aria-pressed="false" data-i18n="verdict.bad"></button>
+          <button type="button" class="btn verdict-btn" data-verdict="out" aria-pressed="false" data-i18n="verdict.out"></button>
+        </div>
+      </div>
+      <div class="comment-row">
+        <div class="comment-unit">
+          <button type="button" class="btn cond-toggle" id="condToggle" aria-pressed="false" data-i18n="verdict.conditional"></button>
+          <textarea class="comment-input" id="commentInput" rows="2" data-i18n-ph="comment.ph" data-i18n-aria="aria.comment"></textarea>
+        </div>
+      </div>
+
+      <div class="workflow-row">
+        <div class="workflow-btns">
+          <button type="button" class="btn wf-back" id="itemBackBottom" data-i18n="item.back"></button>
+          <button type="button" class="btn wf-sendback" id="sendBackBtn" data-i18n="wf.sendback" hidden></button>
+          <button type="button" class="btn primary wf-handoff" id="handoffBtn" hidden></button>
+        </div>
+        <div class="ticket-export">
+          <div class="ticket-export-head">
+            <button type="button" class="btn ticket-export-btn" id="itemExportBtn" data-i18n="export.itemBtn"></button>
+          </div>
+          <div class="ticket-export-body" id="itemExport" hidden></div>
+        </div>
+        <div class="manage-row" id="manageRow" hidden>
+          <button type="button" class="btn" id="replaceBtn" data-i18n="manage.replace"></button>
+          <button type="button" class="btn danger" id="deleteBtn" data-i18n="manage.delete"></button>
+          <input type="file" id="replaceInput" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <p class="status" id="itemStatus" role="status"></p>
+    </div>
+  </section>
+</div>
+</main>
+
+<div class="side-backdrop" id="sideBackdrop" hidden></div>
+<aside class="side-panel" id="sidePanel" data-i18n-aria="aria.settingsPanel">
+  <div class="side-head">
+    <span class="side-head-left"><span class="side-title" data-i18n="ui.settings"></span></span>
+    <button type="button" class="side-close" id="sideClose" data-i18n-aria="aria.closeSettings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
+  <div class="panel-scroll">
+    <div class="mode-ctl lang-ctl">
+      <div class="mode-label" id="langLabel" data-i18n="ui.language"></div>
+      <div class="seg mode-seg" role="group" aria-labelledby="langLabel">
+        <button type="button" class="seg-btn" data-lang="en">English</button>
+        <button type="button" class="seg-btn" data-lang="ja">日本語</button>
+      </div>
+    </div>
+    <div class="stage-ctl">
+      <div class="stage-label" id="stageLabel" data-i18n="ui.stage"></div>
+      <div class="stage-row">
+        <input type="text" class="stage-input" id="stageInput" maxlength="40" data-i18n-ph="stage.ph" aria-labelledby="stageLabel">
+        <input type="color" class="bgColor" id="stageColor" data-i18n-aria="aria.stageColor">
+      </div>
+      <div class="stage-presets" role="group" data-i18n-aria="aria.stagePresets">
+        <button type="button" class="stage-preset" data-preset="stage.preset1" data-color="#b7791f"><span class="stage-dot" style="background:#b7791f" aria-hidden="true"></span><span data-i18n="stage.preset1"></span></button>
+        <button type="button" class="stage-preset" data-preset="stage.preset2" data-color="#b03a5b"><span class="stage-dot" style="background:#b03a5b" aria-hidden="true"></span><span data-i18n="stage.preset2"></span></button>
+        <button type="button" class="stage-preset" data-preset="stage.preset3" data-color="#147a3d"><span class="stage-dot" style="background:#147a3d" aria-hidden="true"></span><span data-i18n="stage.preset3"></span></button>
+      </div>
+    </div>
+    <div class="side-group" data-i18n="side.thisImage"></div>
+    <div class="settings-stack">
+      <div class="ctl" id="widthCtl">
+        <div class="ctl-head"><span data-i18n="ctl.outputWidth"></span></div>
+        <select id="outW" data-i18n-aria="aria.outputWidth">
+          <option value="1280">1280 px</option>
+          <option value="1920">1920 px</option>
+          <option value="2560">2560 px</option>
+          <option value="orig" data-i18n="ctl.matchWidth"></option>
+        </select>
+        <span class="outSize" id="outSize" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="side-group" data-i18n="side.advanced"></div>
+    <div class="direct-ctl">
+      <div class="direct-head">
+        <span class="direct-label" id="directLabel" data-i18n="ui.direct"></span>
+        <button type="button" class="toggle-switch" id="directToggle" role="switch" aria-checked="false" aria-labelledby="directLabel"><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span><span class="toggle-state" id="directState">OFF</span></button>
+      </div>
+    </div>
+    <div class="ticket-ctl is-demoted">
+      <div class="ticket-ctl-label" id="prefixLabel" data-i18n="ui.ticketPrefix"></div>
+      <input type="text" class="ticket-prefix-input" id="prefixInput" data-i18n-ph="ticket.ph" aria-labelledby="prefixLabel" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+</aside>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" data-i18n-aria="aria.viewer">
+  <button type="button" class="lb-close" id="lbClose" data-i18n-aria="aria.closeViewer"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <figure>
+    <img id="lbImg" alt="">
+    <figcaption id="lbCap"></figcaption>
+    <div class="lb-format" id="lbFormat" hidden>
+      <span class="lb-format-label" id="lbFormatLabel" data-i18n="lb.formatLabel"></span>
+      <div class="seg lb-format-seg" role="group" aria-labelledby="lbFormatLabel">
+        <button type="button" class="seg-btn lb-fmt-btn" data-fmt="jpeg">JPEG</button>
+        <button type="button" class="seg-btn lb-fmt-btn" data-fmt="png">PNG</button>
+        <button type="button" class="seg-btn lb-fmt-btn" data-fmt="webp">WebP</button>
+      </div>
+    </div>
+    <div class="lb-actions" id="lbActions" hidden><a class="btn primary lb-dl" id="lbDownload" href="#" download></a></div>
+    <p class="lb-hint" id="lbHint" hidden></p>
+  </figure>
+</div>
+
+<div class="confirm-dialog" id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmMsg" aria-describedby="confirmSub" hidden>
+  <div class="confirm-card">
+    <p class="confirm-msg" id="confirmMsg"></p>
+    <p class="confirm-sub" id="confirmSub"></p>
+    <div class="confirm-btns">
+      <button type="button" class="btn" id="confirmCancel" data-i18n="btn.cancel"></button>
+      <button type="button" class="btn" id="confirmOk"></button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

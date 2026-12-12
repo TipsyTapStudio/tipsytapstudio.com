@@ -16,3 +16,4 @@
 
 # Third-party release drop: keep the delivered bytes (CRLF) as-is.
 apps/hub/public/tools/cropproof/** -text
+apps/hub/public/tools/gradeproof/** -text
