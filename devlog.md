@@ -776,3 +776,26 @@ devlog 補記のために `1c1cfaf` を読み返して発見。`apps/spv/src/lay
 - **依頼文のパスが実際と違った（「マイドライブ」配下）。** Google Drive 上の場所は、先頭に見えない階層が付くことがある。見つからないときは先にドライブ直下を見る
 - **配布物をそのまま置くときは、改行変換の有無まで確認する。** 見た目は同じでも、`eol=lf` のリポではバイト列が変わる。ハッシュ一致で確かめられる
 - **カードの文は、確定する前に表示幅で実測する。** 長い文が先に確定してから2行制限に気づくと、やり直しが出る。small カードは PC 幅で ja 67字／en 121字が2行に収まることを実測済み（上限は未測定）
+
+## 2026-12-12: GradeProof を公開 — `/tools/gradeproof/` ＋ Works の Tools にカード（PR #9 / squash `48280b0`）
+
+完成済みの静的ツール「GradeProof」（画像のカラーグレーディング案の制作／監修ツール）を `tipsytapstudio.com/tools/gradeproof/` に設置して本番公開した。手順は CropProof（2026-12-07）と同じ。
+
+### 設置
+
+- 成果物は `gradeproof-release-f609acd.zip`（71,595バイト、37ファイル）。SHA-256 は依頼の値と一致。同じフォルダの `gradeproof-verify-*.zip` は noindex 入りの検証用で、設置には使わない
+- `apps/hub/public/tools/gradeproof/` に内容を変えずに展開し、`.gitattributes` に `-text` を追加
+- IndexedDB 名は `gradeproof` で、同一オリジンの CropProof とは分離
+- Works > Tools に small カード（文案は依頼のとおり）。`addedAt` が CropProof と同じ `2026-12` なので、`works.json` の記述順で CropProof → GradeProof
+
+### 検証
+
+- 流れ: 計画報告 → ローカルで設置・確認 → ユーザーの OK で push と PR → プレビューで実測と muse の確認（合格）→ **ユーザー本人の最終 OK** → squash マージ → 本番実測
+- CI `verify` ＋ Cloudflare Pages（hub / spv）の3件 → success
+- 本番実測: 配信された37ファイルが ZIP とバイト一致、末尾スラッシュなしは 308、`x-robots-tag` と meta robots なし（プレビューには `x-robots-tag: noindex` が付く）、カードの文が `/ja/` `/en/` で確定文どおり、コンソールエラーなし
+- 本番の通し動作は muse に確認を依頼済み。結果は未記載
+
+### 学び
+
+- **ローカルの `astro preview` は末尾スラッシュなしを転送せず 200 を返す。** 転送の確認は Pages のプレビューか本番で行う
+- small カードの説明文は PC 幅（1280px）で ja 74字／en 120字が2行に収まった。スマホ幅（375px）では切れるが、他の small カードの多くと同じ扱い
