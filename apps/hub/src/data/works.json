@@ -27,6 +27,18 @@
     "addedAt": "2026-12"
   },
   {
+    "slug": "gradeproof",
+    "status": "live",
+    "category": "tools",
+    "tags": [],
+    "thumb": "/tools/gradeproof/favicon.svg",
+    "demoUrl": "/tools/gradeproof/",
+    "repoUrl": null,
+    "lpUrl": null,
+    "featured": false,
+    "addedAt": "2026-12"
+  },
+  {
     "slug": "spot_difference_editor",
     "status": "live",
     "category": "tools",
