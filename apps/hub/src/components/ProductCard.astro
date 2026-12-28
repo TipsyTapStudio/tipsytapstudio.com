@@ -30,19 +30,22 @@ interface Props {
   repoUrl: string | null;
   lpUrl: string | null;
   locale: Locale;
+  title?: string;
+  desc?: string;
+  openUrl?: string;
 }
 
 // `status` is accepted for prop-contract parity (index passes work.status, and
 // it still drives sortWorks ordering) but is no longer rendered — the status
 // badge was dropped 2026-06-07. Intentionally not destructured here.
-const { slug, size = 'small', tags, thumb, demoUrl, repoUrl, lpUrl, locale } = Astro.props;
+const { slug, size = 'small', tags, thumb, demoUrl, repoUrl, lpUrl, locale, openUrl } = Astro.props;
 
 // Tags only render on large cards — small cards keep status (via badge) but
 // drop tag chips to avoid density overload in the compact row.
 const showTags = size === 'large' && tags.length > 0;
 
-const title = t(`hub_works_item_${slug}_title`, locale);
-const desc = t(`hub_works_item_${slug}_desc`, locale);
+const title = Astro.props.title ?? t(`hub_works_item_${slug}_title`, locale);
+const desc = Astro.props.desc ?? t(`hub_works_item_${slug}_desc`, locale);
 const repoLabel = t('hub_works_cta_repo', locale);
 
 // If an LP is set, the title links there; otherwise the card stays inert.
@@ -53,6 +56,8 @@ const titleHref = lpUrl ?? demoUrl ?? repoUrl ?? null;
 // so `lpUrl ?? demoUrl` resolves correctly per item. Falls back to a plain
 // div (no link) when neither URL exists.
 const mediaHref = lpUrl ?? demoUrl ?? null;
+// Site-internal links stay in the same tab.
+const external = (href: string) => href.startsWith('http');
 ---
 
 <article class:list={['card', `card--${size}`]} aria-labelledby={`card-${slug}-title`}>
@@ -65,8 +70,8 @@ const mediaHref = lpUrl ?? demoUrl ?? null;
     <a
       class={`card__media${thumb ? ' card__media--has-image' : ''}`}
       href={mediaHref}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={external(mediaHref) ? '_blank' : undefined}
+      rel={external(mediaHref) ? 'noopener noreferrer' : undefined}
       tabindex="-1"
       aria-hidden="true"
     >
@@ -90,7 +95,7 @@ const mediaHref = lpUrl ?? demoUrl ?? null;
     <header class="card__header">
       <h4 id={`card-${slug}-title`} class="card__title">
         {titleHref ? (
-          titleHref.startsWith('http') ? (
+          external(titleHref) ? (
             <a href={titleHref} target="_blank" rel="noopener noreferrer">{title}</a>
           ) : (
             <a href={titleHref}>{title}</a>
@@ -111,9 +116,14 @@ const mediaHref = lpUrl ?? demoUrl ?? null;
       </ul>
     )}
 
-    {repoUrl && (
+    {(openUrl || repoUrl) && (
       <nav class="card__ctas" aria-label={`${title} links`}>
-        <a class="card__cta" href={repoUrl} target="_blank" rel="noopener noreferrer">{repoLabel}</a>
+        {openUrl && (
+          <a class="card__cta" href={openUrl}>{t('hub_works_cta_open', locale)}</a>
+        )}
+        {repoUrl && (
+          <a class="card__cta" href={repoUrl} target="_blank" rel="noopener noreferrer">{repoLabel}</a>
+        )}
       </nav>
     )}
   </div>

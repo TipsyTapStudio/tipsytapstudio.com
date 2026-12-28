@@ -23,9 +23,11 @@ interface Props {
   locale: Locale;
   switchHref: string;
   otherLocale: Locale;
+  // Prefix for the section anchors on pages that don't contain the sections.
+  anchorBase?: string;
 }
 
-const { locale, switchHref, otherLocale } = Astro.props;
+const { locale, switchHref, otherLocale, anchorBase = '' } = Astro.props;
 
 const sections = [
   { id: 'works', label: t('hub_nav_works', locale) },
@@ -41,7 +43,7 @@ const navLabel = locale === 'ja' ? 'ページ内移動' : 'In-page navigation';
     <ul role="list">
       {sections.map((s) => (
         <li>
-          <a href={`#${s.id}`} data-section-link={s.id}>{s.label}</a>
+          <a href={`${anchorBase}#${s.id}`} data-section-link={s.id}>{s.label}</a>
         </li>
       ))}
     </ul>

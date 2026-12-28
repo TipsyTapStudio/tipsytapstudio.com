@@ -1,0 +1,203 @@
+---
+// Product detail page — /{ja,en}/works/<slug>/, one per content collection entry.
+
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { t, locales, type Locale } from '@ttsui/i18n';
+import Base from '../../../layouts/Base.astro';
+import TagChip from '../../../components/TagChip.astro';
+import { getWorks } from '../../../lib/getWorks.ts';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  return locales.flatMap((lang) =>
+    products.map((product) => ({ params: { lang, slug: product.id }, props: { product } })),
+  );
+}
+
+interface Props {
+  product: CollectionEntry<'products'>;
+}
+
+const locale = Astro.params.lang as Locale;
+const { product } = Astro.props;
+const { data } = product;
+const copy = data[locale];
+
+const related = (await getWorks(locale)).filter(
+  (w) => w.category === data.category && w.slug !== product.id,
+);
+
+const sections = [
+  { id: 'features', items: copy.features },
+  { id: 'environment', items: copy.environment },
+  { id: 'usage', items: copy.usage },
+];
+---
+
+<Base
+  locale={locale}
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  ogImage={data.ogImage}
+  subpage
+>
+  <div class="section-band section-band--strong">
+    <article class="section product">
+      <a class="product__back" href={`/${locale}/#works`}>← {t('hub_product_back', locale)}</a>
+
+      <header class="product__header">
+        <h1 class="product__title">{copy.name}</h1>
+        <p class="product__tagline">{copy.tagline}</p>
+        <ul class="product__tags" role="list">
+          {data.tags.map((tag) => <li><TagChip label={tag} /></li>)}
+        </ul>
+        <a class="product__open" href={data.appUrl}>{t('hub_product_open', locale)}</a>
+      </header>
+
+      <img
+        class="product__shot"
+        src={data.screenshot}
+        alt={copy.screenshotAlt}
+        width="1280"
+        height="720"
+      />
+
+      <p class="product__intro">{copy.intro}</p>
+
+      {sections.map((section) => (
+        <section aria-labelledby={`product-${section.id}`}>
+          <h2 id={`product-${section.id}`}>{t(`hub_product_${section.id}`, locale)}</h2>
+          <ul>{section.items.map((item) => <li>{item}</li>)}</ul>
+        </section>
+      ))}
+
+      {data.updates.length > 0 && (
+        <section aria-labelledby="product-updates">
+          <h2 id="product-updates">{t('hub_product_updates', locale)}</h2>
+          <dl>
+            {data.updates.map((update) => (
+              <>
+                <dt>v{update.version} <time datetime={update.date}>{update.date}</time></dt>
+                <dd>{update[locale]}</dd>
+              </>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <section aria-labelledby="product-related">
+        <h2 id="product-related">{t('hub_product_related', locale)}</h2>
+        <ul>
+          {related.map((w) => (
+            <li>
+              <a href={w.lpUrl ?? w.demoUrl!}>{w.title ?? t(`hub_works_item_${w.slug}_title`, locale)}</a>
+            </li>
+          ))}
+          {data.repoUrl && (
+            <li><a href={data.repoUrl} rel="noopener">{t('hub_product_source', locale)}</a></li>
+          )}
+        </ul>
+      </section>
+    </article>
+  </div>
+</Base>
+
+<style>
+  /* Text column inside the shared .section rhythm; tokens from Base.astro. */
+  .product {
+    max-width: 52rem;
+    padding-top: clamp(6rem, 5rem + 4vw, 9rem);
+    line-height: var(--lh-normal);
+  }
+
+  .product a {
+    color: var(--fg);
+    text-underline-offset: 0.2em;
+  }
+
+  .product__back {
+    font-size: var(--fs-sm);
+  }
+
+  .product__header {
+    margin-block: var(--space-lg);
+  }
+
+  .product__title {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+  }
+
+  .product__tagline {
+    margin: 0 0 var(--space-sm);
+    font-size: var(--fs-lg);
+  }
+
+  .product__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .product a.product__open {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-lg);
+    border: 1px solid var(--fg);
+    border-radius: var(--radius-card);
+    background: var(--card-bg-onbrew);
+    text-decoration: none;
+  }
+
+  .product a.product__open:hover {
+    text-decoration: underline;
+  }
+
+  .product__shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--card-border-onbrew);
+    border-radius: var(--radius-card);
+  }
+
+  .product__intro {
+    margin-block: var(--space-lg);
+  }
+
+  .product h2 {
+    margin: var(--space-xl) 0 var(--space-sm);
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+  }
+
+  .product section ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .product section li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  .product dl,
+  .product dd {
+    margin: 0;
+  }
+
+  .product dt {
+    color: var(--muted-onbrew);
+    font-size: var(--fs-sm);
+  }
+
+  .product dd + dt {
+    margin-top: var(--space-sm);
+  }
+</style>
