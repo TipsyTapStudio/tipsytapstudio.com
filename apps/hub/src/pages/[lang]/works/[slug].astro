@@ -46,7 +46,10 @@ const sections = [
       <a class="product__back" href={`/${locale}/#works`}>← {t('hub_product_back', locale)}</a>
 
       <header class="product__header">
-        <h1 class="product__title">{copy.name}</h1>
+        <h1 class="product__title">
+          <img class="product__icon" src={data.thumb} alt="" width="64" height="64" />
+          {copy.name}
+        </h1>
         <p class="product__tagline">{copy.tagline}</p>
         <ul class="product__tags" role="list">
           {data.tags.map((tag) => <li><TagChip label={tag} /></li>)}
@@ -124,11 +127,20 @@ const sections = [
   }
 
   .product__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
     margin: 0 0 var(--space-xs);
     font-family: var(--font-display);
     font-size: var(--fs-xl);
     font-weight: 500;
     line-height: var(--lh-tight);
+  }
+
+  .product__icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
   }
 
   .product__tagline {
