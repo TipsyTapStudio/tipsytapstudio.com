@@ -5,8 +5,8 @@ import Base from '../../layouts/Base.astro';
 import { t } from '@ttsui/i18n';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { groupWorksByCategory, type Work } from '../../lib/sortWorks.ts';
-import worksRaw from '../../data/works.json' with { type: 'json' };
+import { groupWorksByCategory } from '../../lib/sortWorks.ts';
+import { getWorks } from '../../lib/getWorks.ts';
 
 const locale = 'en';
 
@@ -17,7 +17,7 @@ const metaTitle = t('hub_meta_title', locale);
 const substatement = t('hub_hero_substatement', locale);
 
 // Works grouped into category blocks; existing sort order kept within each.
-const works = groupWorksByCategory(worksRaw as Work[]);
+const works = groupWorksByCategory(await getWorks(locale));
 ---
 
 <Base locale={locale} title={metaTitle} description={substatement}>
@@ -53,6 +53,9 @@ const works = groupWorksByCategory(worksRaw as Work[]);
                     repoUrl={work.repoUrl}
                     lpUrl={work.lpUrl}
                     locale={locale}
+                    title={work.title}
+                    desc={work.desc}
+                    openUrl={work.openUrl}
                   />
                 </li>
               ))}

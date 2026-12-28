@@ -68,21 +68,6 @@
     "addedAt": "2026-03"
   },
   {
-    "slug": "wall_clock",
-    "status": "live",
-    "category": "clocks",
-    "tags": [
-      "gadget",
-      "clock"
-    ],
-    "thumb": "/icons/wall_clock.svg",
-    "demoUrl": "https://tipsytapstudio.github.io/wall-clock/",
-    "repoUrl": "https://github.com/TipsyTapStudio/wall-clock",
-    "lpUrl": null,
-    "featured": false,
-    "addedAt": "2026-02"
-  },
-  {
     "slug": "galton_tempo",
     "status": "live",
     "category": "clocks",

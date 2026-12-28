@@ -18,6 +18,8 @@ export default defineConfig({
   // 各ページに ja/en の hreflang(xhtml:link) 注釈を埋め込む。
   integrations: [
     sitemap({
+      // Static apps under public/ are not Astro pages, so list them by hand.
+      customPages: ['https://tipsytapstudio.com/tools/wall-clock/'],
       i18n: {
         defaultLocale: 'ja',
         locales: { ja: 'ja', en: 'en' },

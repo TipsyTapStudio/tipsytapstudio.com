@@ -1,0 +1,80 @@
+# One product = one file. The Works card and the detail page both read this.
+status: live
+category: clocks
+tags: [gadget, clock]
+featured: false
+addedAt: '2026-02'
+thumb: /icons/wall_clock.svg
+appUrl: /tools/wall-clock/
+repoUrl: https://github.com/TipsyTapStudio/wall-clock
+# Carousel order. Captions double as alt text.
+screenshots:
+  - src: /images/works/wall-clock-dynamic.webp
+    ja: Dynamic テーマ、Inter
+    en: Dynamic theme, Inter
+  - src: /images/works/wall-clock-amber.webp
+    ja: Amber テーマ、Geist
+    en: Amber theme, Geist
+  - src: /images/works/wall-clock-phosphor.webp
+    ja: Phosphor テーマ、JetBrains Mono
+    en: Phosphor theme, JetBrains Mono
+  - src: /images/works/wall-clock-midnight.webp
+    ja: Midnight テーマ、Noto Serif JP
+    en: Midnight theme, Noto Serif JP
+  - src: /images/works/wall-clock.webp
+    ja: 設定パネルを開いたところ
+    en: With the settings panel open
+ogImage: /tools/wall-clock/og.png
+
+# Newest first.
+updates:
+  - version: '1.0.0'
+    date: '2026-02-21'
+    ja: 最初の正式版。4つのテーマ、4つのフォント、ピクセルシフト、設定の共有URL、日本語と英語の表示に対応。
+    en: First stable release, with four themes, four fonts, pixel shifting, shareable settings URLs, and Japanese and English display.
+
+ja:
+  name: Wall Clock
+  cardDesc: ブラウザを壁掛け時計にする。焼き付き対策と概日リズムを最初から織り込んだ常時表示用。
+  tagline: ブラウザを壁掛け時計にする、常時表示のためのデジタル時計。
+  metaTitle: Wall Clock | ブラウザで動く常時表示のデジタル時計 — Tipsy Tap Studio
+  metaDescription: ブラウザを壁掛け時計にする、常時表示のためのデジタル時計。ピクセルシフトで有機ELの焼き付きを軽減し、概日リズムに合わせて色が移ります。テーマやフォントはカスタマイズ可能。インストール不要で、テレビやタブレット、余ったモニターの時計表示に。
+  intro: テレビやタブレット、使っていないモニターを時計にするためのWebアプリです。画面には時刻と日付だけが表示され、設定パネルは操作したときだけ現れます。
+  features:
+    - ピクセルシフト：10分ごとに表示位置を数ピクセルずらし、有機ELや液晶の焼き付きを軽減します。
+    - 時刻で移る色：Dynamic テーマは一日を通して色が移り、22時から6時は暗く控えめになります。
+    - テーマとフォント：Dynamic、Amber、Phosphor、Midnight の4テーマと、4種類のフォント。文字の大きさも調整できます。
+    - 表示の切り替え：24時間表示、秒、コロンの点滅、日付をそれぞれオン・オフできます。
+    - 設定の共有：現在の設定を短いURLにしてコピーできます。
+  environment:
+    - 最近のWebブラウザで動きます。インストールは不要です。
+    - フォントは Google Fonts から読み込みます。
+    - 設定はお使いのブラウザに保存されます。
+  usage:
+    - 時計を開き、マウスを動かすか画面をタップすると設定パネルが出ます。
+    - テーマやフォント、大きさを選びます。パネルは数秒で隠れます。
+    - 画面いっぱいに表示するには、ブラウザの全画面表示を使ってください。
+    - 画面が自動で消えないように、端末側のスリープ設定を確認してください。
+
+en:
+  name: Wall Clock
+  cardDesc: A browser that becomes a wall clock. Burn-in shift and circadian color, built in from day one.
+  tagline: Turn a browser into a wall clock, made to stay on.
+  metaTitle: Wall Clock | A Browser Digital Clock for Always-On Displays — Tipsy Tap Studio
+  metaDescription: 'Turn a browser into a wall clock: an always-on digital clock with pixel shifting to help reduce OLED burn-in, colors that follow your circadian rhythm, and customizable themes and fonts. No install — made for TVs, tablets, and spare displays.'
+  intro: A web app that turns a TV, a tablet or a spare monitor into a clock. The screen shows only the time and date; the settings panel appears when you interact with it.
+  features:
+    - 'Pixel shifting: the display moves by a couple of pixels every 10 minutes to help reduce OLED and LCD burn-in.'
+    - 'Color that follows the day: the Dynamic theme changes hue over 24 hours and turns darker and quieter from 10 pm to 6 am.'
+    - 'Themes and fonts: Dynamic, Amber, Phosphor and Midnight, four typefaces, and adjustable size.'
+    - 'Display options: toggle 24-hour time, seconds, the blinking colon and the date.'
+    - 'Shareable settings: copy your current setup as a short URL.'
+  environment:
+    - Runs in a modern web browser. Nothing to install.
+    - Fonts are loaded from Google Fonts.
+    - Your settings are saved in your browser.
+  usage:
+    - Open the clock, then move the mouse or tap the screen to show the settings panel.
+    - Pick a theme, font and size. The panel hides again after a few seconds.
+    - To fill the screen, use your browser’s full-screen mode.
+    - Check your device’s sleep settings so the screen stays on.

@@ -35,6 +35,11 @@ export interface Work {
   lpUrl: string | null;
   featured: boolean;
   addedAt: string;
+  // Set for products from the content collection; works.json entries read
+  // their text from i18n keys instead.
+  title?: string;
+  desc?: string;
+  openUrl?: string;
 }
 
 const statusRank: Record<Status, number> = {
