@@ -792,10 +792,50 @@ devlog 補記のために `1c1cfaf` を読み返して発見。`apps/spv/src/lay
 
 - 流れ: 計画報告 → ローカルで設置・確認 → ユーザーの OK で push と PR → プレビューで実測と muse の確認（合格）→ **ユーザー本人の最終 OK** → squash マージ → 本番実測
 - CI `verify` ＋ Cloudflare Pages（hub / spv）の3件 → success
-- 本番実測: 配信された37ファイルが ZIP とバイト一致、末尾スラッシュなしは 308、`x-robots-tag` と meta robots なし（プレビューには `x-robots-tag: noindex` が付く）、カードの文が `/ja/` `/en/` で確定文どおり、コンソールエラーなし
-- 本番の通し動作は muse に確認を依頼済み。結果は未記載
+- 本番実測: curl の既定ヘッダーで取得した37ファイルが ZIP とバイト一致（ブラウザ相当の取得では `index.html` に計測 script が1行入る。下の学び）、末尾スラッシュなしは 308、`x-robots-tag` と meta robots なし（プレビューには `x-robots-tag: noindex` が付く）、カードの文が `/ja/` `/en/` で確定文どおり、コンソールエラーなし
+- 本番の通し動作は muse が確認して合格（画像追加、サンプル JSON 入稿、比較、レビュー、JPEG/PNG/WebP 出力、リロード後の保持）。色かぶり補正／周辺光量の表示は本番では未確認（プレビューで確認済み、配信コードは一致）
 
 ### 学び
 
+- **本番の HTML は取得の仕方でバイト列が変わる。** Cloudflare Web Analytics の自動挿入で、ブラウザ相当のヘッダーだと `index.html` が 17,914 → 18,281 バイトになる（差は script 1行）。配布物との一致を確かめるときは、この1行を除いて比べる
 - **ローカルの `astro preview` は末尾スラッシュなしを転送せず 200 を返す。** 転送の確認は Pages のプレビューか本番で行う
 - small カードの説明文は PC 幅（1280px）で ja 74字／en 120字が2行に収まった。スマホ幅（375px）では切れるが、他の small カードの多くと同じ扱い
+
+## 2026-12-28: Wall Clock の詳細ページを新設し、実物を `/tools/wall-clock/` に配置（PR #10 / squash `828cd76`）
+
+製品ハブ構想（カテゴリ一覧 → 詳細ページ → 実物の3層）の Phase 1。目的は、テキストを持つページを tipsytapstudio.com 側に作り、検索の受け皿と評価の集約先にすること。GitHub Pages からの移設はその手段。企画書は muse 作成（Drive の `product-hub-plan-consolidated-2026-12-27.md`）で、サイト側のレビュー後に実施した。
+
+### 公開したもの
+
+- `/tools/wall-clock/`: `TipsyTapStudio/wall-clock` の `d45097d` をビルドして配置。原典との差分は base、`index.html` の head、追加の `LICENSE` と `og.png` のみ。記録は `apps/hub/imports/wall-clock.md`、再取り込みは `scripts/import-wall-clock.mjs`
+- `/ja/works/wall-clock/`、`/en/works/wall-clock/`: 詳細ページ。画像カルーセル5枚（4テーマ＋設定パネル）、関連製品のアイコン付きカード、タイトル横のアイコン
+- 製品データは content collection（`src/content/products/wall-clock.yaml`）に1ファイル。`works.json` と合流させて Works に出す
+- Works のカードは詳細ページへ。「開く」で実物を直接開ける。サイト内リンクは同一タブに統一
+- sitemap に `/tools/wall-clock/` を `customPages` で追加
+
+### 決めたこと
+
+- ハブ／詳細の URL は `/ja/`・`/en/` 配下。接頭辞なしの `/works/…` は本番ビルドでは生成されるが、開発サーバで 404 になる
+- ハブページ（`/works/clocks-and-timers/`）と残り3本の移設は Phase 2
+- 旧 GitHub Pages 版はそのまま残す。旧版への canonical 追加、凍結、github.io の Search Console 登録は後回し
+- 文案は「no tracking」を外し（`/tools/` にも計測 script が入り、フォントは Google Fonts）、「焼き付きを防ぐ」を「軽減する」に変更
+- 詳細ページの本文は README とコードを基にした下書きのまま公開
+
+### 検証
+
+- CI `verify` ＋ Cloudflare Pages（hub / spv）→ success。muse がプレビューを検証し、**ユーザー本人の OK** で公開
+- 本番実測: `/tools/wall-clock/` の6ファイルが curl 取得でリポとバイト一致、末尾スラッシュなしは 308、`x-robots-tag` なし、sitemap に3 URL
+- 未確認: 実機（常時表示端末）、スマホのスワイプ、全画面表示
+
+### 残り
+
+- Search Console: URL の登録依頼と、2〜4週後の URL 選択の確認
+- 元リポの README／About の URL を新 URL へ差し替え（main への push で旧版も再デプロイされる）
+- **旧 URL の設定は引き継がれない。** 共有 URL で開いただけでは保存されず再読み込みで失われるので、移行するときは開いた後に設定を一度切り替えて戻す
+- **Phase 2 の前提:** Galton Timer／Galton Tempo／Vogel Timer の Service Worker は、同一オリジンの他のキャッシュをすべて消す（設定は消えない）。同じドメインに置く前に直す
+- 範囲外で残した不具合: `/en/jokkino/` のヘッダーアンカーが移動先なし。375px 幅でヘッダーの言語切替が2段になる（トップも同じ）
+
+### 学び
+
+- **Git Bash はスラッシュ始まりの引数を Windows のパスに書き換える。** `--base=/tools/wall-clock/` が `/Program Files/Git/...` になった。`MSYS_NO_PATHCONV=1` を付ける
+- **Windows の `core.autocrlf` でビルド成果物が CRLF になる。** `-c core.autocrlf=false` でクローンすると、公開中の旧版とバイト一致した
