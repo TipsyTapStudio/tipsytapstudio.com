@@ -5,6 +5,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { t, locales, type Locale } from '@ttsui/i18n';
 import Base from '../../../layouts/Base.astro';
 import TagChip from '../../../components/TagChip.astro';
+import Carousel from '../../../components/Carousel.astro';
 import { getWorks } from '../../../lib/getWorks.ts';
 
 export async function getStaticPaths() {
@@ -57,12 +58,11 @@ const sections = [
         <a class="product__open" href={data.appUrl}>{t('hub_product_open', locale)}</a>
       </header>
 
-      <img
-        class="product__shot"
-        src={data.screenshot}
-        alt={copy.screenshotAlt}
-        width="1280"
-        height="720"
+      <Carousel
+        images={data.screenshots.map((s) => ({ src: s.src, caption: s[locale] }))}
+        label={t('hub_product_screenshots', locale)}
+        prevLabel={t('hub_product_prev', locale)}
+        nextLabel={t('hub_product_next', locale)}
       />
 
       <p class="product__intro">{copy.intro}</p>
@@ -168,14 +168,6 @@ const sections = [
 
   .product a.product__open:hover {
     text-decoration: underline;
-  }
-
-  .product__shot {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--card-border-onbrew);
-    border-radius: var(--radius-card);
   }
 
   .product__intro {

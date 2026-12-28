@@ -7,7 +7,23 @@ addedAt: '2026-02'
 thumb: /icons/wall_clock.svg
 appUrl: /tools/wall-clock/
 repoUrl: https://github.com/TipsyTapStudio/wall-clock
-screenshot: /images/works/wall-clock.webp
+# Carousel order. Captions double as alt text.
+screenshots:
+  - src: /images/works/wall-clock-dynamic.webp
+    ja: Dynamic テーマ、Inter
+    en: Dynamic theme, Inter
+  - src: /images/works/wall-clock-amber.webp
+    ja: Amber テーマ、Geist
+    en: Amber theme, Geist
+  - src: /images/works/wall-clock-phosphor.webp
+    ja: Phosphor テーマ、JetBrains Mono
+    en: Phosphor theme, JetBrains Mono
+  - src: /images/works/wall-clock-midnight.webp
+    ja: Midnight テーマ、Noto Serif JP
+    en: Midnight theme, Noto Serif JP
+  - src: /images/works/wall-clock.webp
+    ja: 設定パネルを開いたところ
+    en: With the settings panel open
 ogImage: /tools/wall-clock/og.png
 
 # Newest first.
@@ -23,7 +39,6 @@ ja:
   tagline: ブラウザを壁掛け時計にする、常時表示のためのデジタル時計。
   metaTitle: Wall Clock | ブラウザで動く常時表示のデジタル時計 — Tipsy Tap Studio
   metaDescription: ブラウザを壁掛け時計にする、常時表示のためのデジタル時計。ピクセルシフトで有機ELの焼き付きを軽減し、概日リズムに合わせて色が移ります。テーマやフォントはカスタマイズ可能。インストール不要で、テレビやタブレット、余ったモニターの時計表示に。
-  screenshotAlt: 時刻と日付を大きく表示し、右下に設定パネルを開いた Wall Clock の画面
   intro: テレビやタブレット、使っていないモニターを時計にするためのWebアプリです。画面には時刻と日付だけが表示され、設定パネルは操作したときだけ現れます。
   features:
     - ピクセルシフト：10分ごとに表示位置を数ピクセルずらし、有機ELや液晶の焼き付きを軽減します。
@@ -47,7 +62,6 @@ en:
   tagline: Turn a browser into a wall clock, made to stay on.
   metaTitle: Wall Clock | A Browser Digital Clock for Always-On Displays — Tipsy Tap Studio
   metaDescription: 'Turn a browser into a wall clock: an always-on digital clock with pixel shifting to help reduce OLED burn-in, colors that follow your circadian rhythm, and customizable themes and fonts. No install — made for TVs, tablets, and spare displays.'
-  screenshotAlt: Wall Clock showing a large time and date, with the settings panel open at the bottom right
   intro: A web app that turns a TV, a tablet or a spare monitor into a clock. The screen shows only the time and date; the settings panel appears when you interact with it.
   features:
     - 'Pixel shifting: the display moves by a couple of pixels every 10 minutes to help reduce OLED and LCD burn-in.'

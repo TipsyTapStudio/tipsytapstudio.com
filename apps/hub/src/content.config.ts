@@ -12,7 +12,6 @@ const text = z.object({
   tagline: z.string(),
   metaTitle: z.string(),
   metaDescription: z.string(),
-  screenshotAlt: z.string(),
   intro: z.string(),
   features: z.array(z.string()),
   environment: z.array(z.string()),
@@ -30,7 +29,7 @@ const products = defineCollection({
     thumb: z.string(),
     appUrl: z.string(),
     repoUrl: z.url().nullable(),
-    screenshot: z.string(),
+    screenshots: z.array(z.object({ src: z.string(), ja: z.string(), en: z.string() })).min(1),
     ogImage: z.string(),
     updates: z.array(
       z.object({ version: z.string(), date: z.string(), ja: z.string(), en: z.string() }),

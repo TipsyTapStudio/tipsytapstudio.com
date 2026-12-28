@@ -1,0 +1,192 @@
+---
+// Screenshot carousel. The strip is a native scroll-snap row, so swiping works
+// without JS; the arrows and thumbnails are added on top. With one image only
+// the picture and its caption are shown.
+
+interface Props {
+  images: { src: string; caption: string }[];
+  label: string;
+  prevLabel: string;
+  nextLabel: string;
+}
+
+const { images, label, prevLabel, nextLabel } = Astro.props;
+const many = images.length > 1;
+---
+
+<div class="carousel" role="group" aria-label={label} data-carousel>
+  <div class="carousel__stage">
+    <ul class="carousel__track" role="list" tabindex={many ? 0 : undefined} data-track>
+      {images.map((image, i) => (
+        <li class="carousel__slide">
+          <figure>
+            <img
+              src={image.src}
+              alt={image.caption}
+              width="1280"
+              height="720"
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
+            <figcaption>{image.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    {many && (
+      <>
+        <button type="button" class="carousel__arrow carousel__arrow--prev" aria-label={prevLabel} data-step="-1" hidden>‹</button>
+        <button type="button" class="carousel__arrow carousel__arrow--next" aria-label={nextLabel} data-step="1" hidden>›</button>
+      </>
+    )}
+  </div>
+
+  {many && (
+    <div class="carousel__thumbs" data-thumbs hidden>
+      {images.map((image) => (
+        <button type="button" class="carousel__thumb" aria-label={image.caption}>
+          <img src={image.src} alt="" width="128" height="72" loading="lazy" />
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const thumbs = root.querySelector<HTMLElement>('[data-thumbs]');
+    if (!thumbs) return;
+    const buttons = Array.from(thumbs.querySelectorAll<HTMLButtonElement>('button'));
+    const arrows = root.querySelectorAll<HTMLButtonElement>('[data-step]');
+    const index = () => Math.round(track.scrollLeft / track.clientWidth);
+    // Wraps around at both ends.
+    const show = (i: number) => {
+      const n = (i + buttons.length) % buttons.length;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({ left: n * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+    };
+    const mark = () =>
+      buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === index())));
+
+    buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    arrows.forEach((a) => {
+      a.hidden = false;
+      a.addEventListener('click', () => show(index() + Number(a.dataset.step)));
+    });
+    thumbs.hidden = false;
+    track.addEventListener('scroll', mark, { passive: true });
+    mark();
+  });
+</script>
+
+<style>
+  .carousel__stage {
+    position: relative;
+  }
+
+  .carousel__track {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carousel__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    /* The page styles space list items apart; slides must not be offset. */
+    margin: 0 !important;
+  }
+
+  .carousel figure {
+    margin: 0;
+  }
+
+  .carousel__slide img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--card-border-onbrew);
+    border-radius: var(--radius-card);
+  }
+
+  .carousel figcaption {
+    margin-top: var(--space-2xs);
+    color: var(--muted-onbrew);
+    font-size: var(--fs-sm);
+    text-align: center;
+  }
+
+  .carousel__arrow {
+    position: absolute;
+    /* Centre of the 16:9 picture, not of picture + caption. */
+    top: calc((100% - 2rem) / 2);
+    transform: translateY(-50%);
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--card-border-onbrew);
+    border-radius: 50%;
+    background: rgba(11, 11, 11, 0.72);
+    color: var(--fg);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .carousel__arrow--prev {
+    left: var(--space-2xs);
+  }
+
+  .carousel__arrow--next {
+    right: var(--space-2xs);
+  }
+
+  /* On phones the arrows would cover the picture; swipe or tap a thumbnail. */
+  @media (max-width: 639px) {
+    .carousel__arrow {
+      display: none;
+    }
+  }
+
+  .carousel__thumbs {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2xs);
+    margin-top: var(--space-xs);
+  }
+
+  .carousel__thumbs[hidden] {
+    display: none;
+  }
+
+  .carousel__thumb {
+    flex: 0 1 7rem;
+    min-width: 0;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: none;
+    opacity: 0.6;
+    cursor: pointer;
+  }
+
+  .carousel__thumb[aria-current='true'] {
+    border-color: var(--fg);
+    opacity: 1;
+  }
+
+  .carousel__thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+</style>
