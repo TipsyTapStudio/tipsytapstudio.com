@@ -1,0 +1,204 @@
+---
+// Related products as icon + text cards in a horizontal scroll row: one row of
+// tiles on wide screens, columns of three list rows on phones. The arrows
+// appear only when the items don't all fit.
+
+interface Props {
+  items: { title: string; desc: string; thumb: string | null; href: string }[];
+  prevLabel: string;
+  nextLabel: string;
+}
+
+const { items, prevLabel, nextLabel } = Astro.props;
+---
+
+<div class="related" data-related>
+  <ul class="related__track" role="list" data-track>
+    {items.map((item) => {
+      const external = item.href.startsWith('http');
+      return (
+        <li class="related__item">
+          <a
+            class="related__card"
+            href={item.href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+          >
+            <span class="related__media">
+              {item.thumb && <img src={item.thumb} alt="" loading="lazy" decoding="async" />}
+            </span>
+            <span class="related__body">
+              <span class="related__title">{item.title}</span>
+              <span class="related__desc">{item.desc}</span>
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+  <button type="button" class="related__arrow related__arrow--prev" aria-label={prevLabel} data-step="-1" hidden>‹</button>
+  <button type="button" class="related__arrow related__arrow--next" aria-label={nextLabel} data-step="1" hidden>›</button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-related]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const arrows = root.querySelectorAll<HTMLButtonElement>('[data-step]');
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      arrows.forEach((a) => {
+        a.hidden = a.dataset.step === '-1' ? track.scrollLeft <= 1 : track.scrollLeft >= max - 1;
+      });
+    };
+    arrows.forEach((a) =>
+      a.addEventListener('click', () => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollBy({
+          left: Number(a.dataset.step) * track.clientWidth,
+          behavior: reduced ? 'auto' : 'smooth',
+        });
+      }),
+    );
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+  });
+</script>
+
+<style>
+  .related {
+    position: relative;
+  }
+
+  /* Phones: three rows per column, the next column peeking in. */
+  .related__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-columns: 88%;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: var(--space-3xs);
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-3xs);
+    scrollbar-width: none;
+  }
+
+  .related__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .related__item {
+    min-width: 0;
+    scroll-snap-align: start;
+    /* The page styles space list items apart; grid gap does that here. */
+    margin: 0 !important;
+  }
+
+  .related a.related__card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--space-xs);
+    border: 1px solid var(--card-border-onbrew);
+    border-radius: var(--radius-card);
+    background: var(--card-bg-onbrew);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .related a.related__card:hover {
+    border-color: var(--fg);
+  }
+
+  .related__media {
+    flex: 0 0 3.5rem;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--card-media-bg, #16120a);
+  }
+
+  .related__media img {
+    width: 75%;
+    height: 75%;
+    object-fit: contain;
+  }
+
+  .related__body {
+    display: block;
+    min-width: 0;
+  }
+
+  .related__title {
+    display: block;
+    font-weight: 500;
+    line-height: var(--lh-tight);
+  }
+
+  .related__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: var(--space-3xs);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  /* Wider screens: a single row of tiles, three in view. */
+  @media (min-width: 640px) {
+    .related__track {
+      grid-template-rows: auto;
+      grid-auto-columns: calc((100% - 2 * var(--space-xs)) / 3);
+    }
+
+    .related a.related__card {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .related__media {
+      flex: none;
+      aspect-ratio: 16 / 9;
+    }
+
+    .related__media img {
+      width: auto;
+      height: 70%;
+    }
+  }
+
+  .related__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--card-border-onbrew);
+    border-radius: 50%;
+    background: rgba(11, 11, 11, 0.85);
+    color: var(--fg);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .related__arrow[hidden] {
+    display: none;
+  }
+
+  .related__arrow--prev {
+    left: calc(-1 * var(--space-xs));
+  }
+
+  .related__arrow--next {
+    right: calc(-1 * var(--space-xs));
+  }
+</style>

@@ -35,6 +35,8 @@
   "hub_product_screenshots": "Screenshots",
   "hub_product_prev": "Previous image",
   "hub_product_next": "Next image",
+  "hub_product_prev_item": "Previous items",
+  "hub_product_next_item": "Next items",
   "hub_works_item_spv2_title": "SPV-2",
   "hub_works_item_spv2_desc": "A Chrome extension that listens to YouTube and draws what it hears. Live on the Web Store.",
   "hub_works_item_cropproof_title": "CropProof",

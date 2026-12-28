@@ -6,6 +6,7 @@ import { t, locales, type Locale } from '@ttsui/i18n';
 import Base from '../../../layouts/Base.astro';
 import TagChip from '../../../components/TagChip.astro';
 import Carousel from '../../../components/Carousel.astro';
+import RelatedRow from '../../../components/RelatedRow.astro';
 import { getWorks } from '../../../lib/getWorks.ts';
 
 export async function getStaticPaths() {
@@ -24,9 +25,14 @@ const { product } = Astro.props;
 const { data } = product;
 const copy = data[locale];
 
-const related = (await getWorks(locale)).filter(
-  (w) => w.category === data.category && w.slug !== product.id,
-);
+const related = (await getWorks(locale))
+  .filter((w) => w.category === data.category && w.slug !== product.id)
+  .map((w) => ({
+    title: w.title ?? t(`hub_works_item_${w.slug}_title`, locale),
+    desc: w.desc ?? t(`hub_works_item_${w.slug}_desc`, locale),
+    thumb: w.thumb,
+    href: w.lpUrl ?? w.demoUrl!,
+  }));
 
 const sections = [
   { id: 'features', items: copy.features },
@@ -90,16 +96,16 @@ const sections = [
 
       <section aria-labelledby="product-related">
         <h2 id="product-related">{t('hub_product_related', locale)}</h2>
-        <ul>
-          {related.map((w) => (
-            <li>
-              <a href={w.lpUrl ?? w.demoUrl!}>{w.title ?? t(`hub_works_item_${w.slug}_title`, locale)}</a>
-            </li>
-          ))}
-          {data.repoUrl && (
-            <li><a href={data.repoUrl} rel="noopener">{t('hub_product_source', locale)}</a></li>
-          )}
-        </ul>
+        <RelatedRow
+          items={related}
+          prevLabel={t('hub_product_prev_item', locale)}
+          nextLabel={t('hub_product_next_item', locale)}
+        />
+        {data.repoUrl && (
+          <p class="product__source">
+            <a href={data.repoUrl} rel="noopener">{t('hub_product_source', locale)}</a>
+          </p>
+        )}
       </section>
     </article>
   </div>
@@ -180,6 +186,11 @@ const sections = [
     font-size: var(--fs-lg);
     font-weight: 500;
     line-height: var(--lh-tight);
+  }
+
+  .product__source {
+    margin: var(--space-md) 0 0;
+    font-size: var(--fs-sm);
   }
 
   .product section ul {
